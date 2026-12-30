@@ -681,6 +681,10 @@ final class ScreenLiveModel: Identifiable {
     /// The trackpad under the picture (mouse mode, upright): on unless shut
     /// with its ×; the mode button's long press brings it back.
     static let padKey = "screen.trackpad"
+    /// The keys-and-trackpad panel under the picture (mouse mode, upright):
+    /// a computer's keys with a trackpad of its own under them, switched by
+    /// the keys bar's laptop button. Off unless switched on.
+    static let keysPadKey = "screen.keysPad"
     static let fitPhoneDefault = true
     /// Why the Mac couldn't, the last time it was asked (Settings shows it).
     static let fitPhoneErrorKey = "screen.fitPhoneError"
@@ -2787,7 +2791,32 @@ final class ScreenLiveModel: Identifiable {
         }
     }
 
+    #if DEBUG
+    /// What the page sent of late, for UI tests against the stand-in Mac
+    /// (no socket): clicks, presses and releases, keys, scrolls, the newest
+    /// last. Moves are left out.
+    private(set) var debugSent: [String] = []
+
+    private func debugNote(_ msg: JSONValue) {
+        guard DevFlags.screenMouse != "", let t = msg["type"]?.string else { return }
+        let entry: String
+        switch t {
+        case "pointer": entry = msg["action"]?.string ?? "pointer"
+        case "key": entry = "key:" + (msg["key"]?.string ?? "")
+        case "scroll": entry = "scroll"
+        case "text": entry = "text"
+        default: return
+        }
+        // A run of scrolls is one.
+        if entry == "scroll", debugSent.last == "scroll" { return }
+        debugSent = Array((debugSent + [entry]).suffix(16))
+    }
+    #endif
+
     private func send(_ msg: JSONValue) {
+        #if DEBUG
+        debugNote(msg)
+        #endif
         let track = shouldTrackAck(msg)
         let (msg, seq) = numberedWithSeq(msg)
         if let rtc, rtcState == "connected", !inputWatch.rtcInputBypassed, rtc.send(msg) {
