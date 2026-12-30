@@ -93,10 +93,13 @@ func makeDMG(app, dmg string) error {
 		"-fs", "HFS+", "-fsargs", "-c c=64,a=16,e=16", "-format", "UDRW", rw); err != nil {
 		return err
 	}
-	mnt := filepath.Join(work, "mnt")
-	if err := os.Mkdir(mnt, 0o755); err != nil {
+	// Mount on the system temp directory rather than beside the image:
+	// macOS rejects hdiutil -mountpoint on external noowners APFS volumes.
+	mnt, err := os.MkdirTemp("", "alma-dmg-mnt-")
+	if err != nil {
 		return err
 	}
+	defer os.RemoveAll(mnt)
 	disk, err := hdiutilAttach("-readwrite", "-noverify", "-noautoopen", "-nobrowse", "-mountpoint", mnt, rw)
 	if err != nil {
 		return err
