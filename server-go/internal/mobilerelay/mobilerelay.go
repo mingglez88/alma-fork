@@ -52,8 +52,8 @@ import (
 const Group = "mobile-relay"
 
 const (
-	defaultRelayURL = "https://relay.alma.now"
-	legacyRelayURL  = "https://alma-relay.yetoneful.workers.dev"
+	defaultRelayURL = ""
+	legacyRelayURL  = ""
 	retiredTTLms    = 30 * 24 * 60 * 60 * 1000
 	retiredLimit    = 3
 )

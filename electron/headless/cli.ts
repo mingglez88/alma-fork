@@ -7,8 +7,8 @@
  */
 
 export const DEFAULT_PORT = 23001;
-export const DEFAULT_RELAY_URL = 'https://relay.alma.now';
-export const RELAY_TOKEN_PAGE = 'https://community.alma.now/connect-desktop';
+export const DEFAULT_RELAY_URL = '';
+export const RELAY_TOKEN_PAGE = '';
 
 export type CliCommand = 'serve' | 'pair' | 'unpair' | 'status' | 'chat' | 'update' | 'help' | 'version';
 
@@ -342,7 +342,7 @@ interface UpdateInfo {
 }
 
 export const MANUAL_UPDATE_HINT =
-    'Download alma-server-<version>-linux-<arch>.tar.gz from https://github.com/yetone/alma-releases/releases/latest and unpack it over the old copy.';
+    'Download alma-server-<version>-linux-<arch>.tar.gz from https://github.com/mingglez88/alma-fork/releases/latest and unpack it over the old copy.';
 
 export interface UpdateDeps {
     sleep: (ms: number) => Promise<void>;

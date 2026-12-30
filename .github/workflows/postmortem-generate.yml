@@ -1,12 +1,7 @@
 name: Post-release Postmortem Generator
 
 on:
-  # Trigger after a release tag is pushed
-  push:
-    tags:
-      - 'v*'
-
-  # Manual trigger for generating postmortems
+  # Manual trigger only in this fork
   workflow_dispatch:
     inputs:
       base_ref:

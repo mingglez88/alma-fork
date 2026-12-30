@@ -28,10 +28,10 @@ func init() {
 }
 
 const (
-	mobileRelayDefaultURL = "https://relay.alma.now"
-	mobileRelayGuideURL   = "https://github.com/yetone/alma-relay"
-	mobileRelayGuideURLZH = "https://github.com/yetone/alma-relay/blob/main/README.zh-CN.md"
-	mobileRelayConnectURL = "https://community.alma.now/connect-desktop"
+	mobileRelayDefaultURL = ""
+	mobileRelayGuideURL   = "https://github.com/mingglez88/alma-fork"
+	mobileRelayGuideURLZH = "https://github.com/mingglez88/alma-fork"
+	mobileRelayConnectURL = ""
 )
 
 // mobileRelayGuideURLForLocale points Chinese UI users to the Chinese guide
@@ -330,7 +330,7 @@ func mobileRelayQRImage(link string) ui.ImageSource {
 // mobile section (the APK's URL moves with each version) for Android.
 const (
 	mobileRelayIOSURL     = "https://testflight.apple.com/join/rSzrhtBH"
-	mobileRelayAndroidURL = "https://alma.now/#mobile"
+	mobileRelayAndroidURL = "https://github.com/mingglez88/alma-fork/releases"
 )
 
 func mobileRelayAppURL(platform string) string {
@@ -338,7 +338,7 @@ func mobileRelayAppURL(platform string) string {
 		return mobileRelayIOSURL
 	}
 	if strings.HasPrefix(i18n.Language(), "zh") {
-		return "https://alma.now/zh/#mobile"
+		return "https://github.com/mingglez88/alma-fork/releases"
 	}
 	return mobileRelayAndroidURL
 }

@@ -48,13 +48,11 @@ export const FIRST_CHECK_MS = 60_000;
 export const INSTALL_TICK_MS = 15_000;
 export const CRON_MARGIN_MS = 2 * 60_000;
 export const HEALTHY_AFTER_MS = 30_000;
-export const DEFAULT_RELEASES_URL = 'https://api.github.com/repos/yetone/alma-releases/releases/latest';
+export const DEFAULT_RELEASES_URL = 'https://api.github.com/repos/mingglez88/alma-fork/releases/latest';
 /**
- * The same object from where the packages themselves are. GitHub answers 60
- * requests an hour from one address, and servers behind a shared one were
- * told HTTP 403 (Discord: Zhu_Low_Key).
+ * The same object from where the packages themselves are.
  */
-export const RELEASE_FEED_URL = 'https://updates.alma.now/latest-server.json';
+export const RELEASE_FEED_URL = 'https://github.com/mingglez88/alma-fork/releases/latest/download/latest-server.json';
 const FEED_WAIT_MS = 10_000;
 
 export type AutoMode = 'install' | 'download' | 'off';

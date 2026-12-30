@@ -242,18 +242,18 @@ func (c *Client) PLUpdate(ctx context.Context, id string) error {
 	return c.do(ctx, http.MethodPost, "/api/plugins/"+plID(id)+"/update", nil, nil)
 }
 
-// PLRegistryURL is MARKETPLACE_REGISTRY_URL.
-const PLRegistryURL = "https://raw.githubusercontent.com/yetone/alma-plugins/main/registry.json"
+// PLRegistryURL is disabled in this fork (no official plugin registry calls).
+const PLRegistryURL = ""
 
-// PLRegistryURLs are tried in turn: MARKETPLACE_REGISTRY_URL, then the same
-// file through jsDelivr, for networks where raw.githubusercontent.com fails
-// (yetone/alma-releases#964).
-var PLRegistryURLs = []string{PLRegistryURL, "https://cdn.jsdelivr.net/gh/yetone/alma-plugins@main/registry.json"}
+// PLRegistryURLs is empty by default in this fork.
+var PLRegistryURLs []string
 
-// PLRegistry fetches the marketplace registry (fetchMarketplaceRegistry,
-// cache: no-store) with hc (nil: http.DefaultClient). The first error is
-// returned when every URL fails.
+// PLRegistry fetches the marketplace registry with hc (nil: http.DefaultClient).
+// Returns an empty list when no registry URLs are configured.
 func PLRegistry(ctx context.Context, hc *http.Client) ([]PLMarket, error) {
+	if len(PLRegistryURLs) == 0 {
+		return nil, nil
+	}
 	if hc == nil {
 		hc = http.DefaultClient
 	}

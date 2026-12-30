@@ -142,4 +142,4 @@ func (s *Service) getDoc(ctx context.Context, raw string, follow bool, limit int
 	return &fetched{status: resp.StatusCode, body: body, final: resp.Request.URL, header: resp.Header}, nil
 }
 
-const userAgent = "Alma (+https://alma.now)"
+const userAgent = "Alma"

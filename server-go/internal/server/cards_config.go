@@ -28,19 +28,6 @@ func (s *Server) cardsShareConfig(ctx context.Context) (string, string) {
 	if effectiveURL == "" {
 		effectiveURL = cleanURL
 	}
-	// Fall back to Alma Account JWT stored under mobileRelay ONLY when
-	// targeting the official share service (never send it to a custom server).
-	if strings.TrimSpace(token) == "" && (effectiveURL == "" || effectiveURL == cards.DefaultShareServerURL) {
-		if mr, ok := jsonx.AsObject(st.Val("mobileRelay")); ok {
-			if rk, ok := mr.Val("registrationKey").(string); ok && strings.Count(strings.TrimSpace(rk), ".") == 2 {
-				token = strings.TrimSpace(rk)
-			} else if rks, ok := jsonx.AsObject(mr.Val("registrationKeys")); ok {
-				if official, ok := rks.Val("https://relay.alma.now").(string); ok && strings.Count(strings.TrimSpace(official), ".") == 2 {
-					token = strings.TrimSpace(official)
-				}
-			}
-		}
-	}
 	return cleanURL, token
 }
 

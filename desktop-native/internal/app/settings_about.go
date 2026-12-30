@@ -22,9 +22,9 @@ import (
 func init() { settingsPages["about"] = (*App).settingsAbout }
 
 const (
-	aboutFeedbackURL = "https://github.com/yetone/alma-releases/issues/new"
+	aboutFeedbackURL = "https://github.com/mingglez88/alma-fork/issues/new"
 	aboutDiscordURL  = "https://discord.gg/h5brCvjVDM"
-	aboutAuthorURL   = "https://x.com/yetone"
+	aboutAuthorURL   = "https://github.com/mingglez88/alma-fork"
 )
 
 // aboutVersion is app.getVersion(), and aboutUpdatesEnabled

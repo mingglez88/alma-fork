@@ -35,8 +35,8 @@ const (
 )
 
 const (
-	cvOnbVideoURL = "https://assets.alma.now/videos/2842fbceda5c00dcc84c4c956649cbeb.mp4"
-	cvOnbAudioURL = "https://assets.alma.now/audios/onboarding-music-192k.m4a" // AAC, 5 MB; the lossless file older versions fetch is 36 MB
+	cvOnbVideoURL = ""
+	cvOnbAudioURL = ""
 	cvBrandTitle  = "Alma"
 	cvBrandSub    = "Your AI, beautifully unified."
 	cvLaunchedKey = "alma.hasLaunchedBefore"

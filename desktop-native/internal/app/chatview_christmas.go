@@ -25,7 +25,7 @@ import (
 const cvRem = 0.8125
 
 const (
-	cvXmasMusicURL    = "https://assets.alma.now/audios/Vienna%20Boys'%20Choir-Jingle%20Bells.m4a"
+	cvXmasMusicURL    = ""
 	cvXmasMusicVolume = 0.7
 	cvXmasEffectKey   = "christmas-effect-enabled"
 	cvXmasMutedKey    = "christmas-music-muted"

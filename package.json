@@ -1,7 +1,7 @@
 {
   "name": "alma",
   "private": true,
-  "version": "0.4.3200",
+  "version": "0.4.3201",
   "packageManager": "pnpm@10.14.0",
   "type": "module",
   "description": "AI agent harness and herdr GUI client for desktop and mobile",
@@ -12,7 +12,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/yetone/alma.git"
+    "url": "https://github.com/mingglez88/alma-fork.git"
   },
   "scripts": {
     "dev": "cd desktop-native && go run .",

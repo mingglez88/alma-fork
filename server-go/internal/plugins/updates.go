@@ -23,18 +23,16 @@ var RegistryURL = func() string {
 	return defaultRegistryURL
 }()
 
-const defaultRegistryURL = "https://raw.githubusercontent.com/yetone/alma-plugins/main/registry.json"
+const defaultRegistryURL = ""
 
-// RegistryMirrors maps a registry URL to the same file through jsDelivr,
-// fetched when the URL fails or answers an error: raw.githubusercontent.com
-// does not connect from some networks (yetone/alma-releases#964). Node has
-// no mirror; ALMA_NODE_PLUGIN_REGISTRY_NO_MIRROR=1 turns it off.
-var RegistryMirrors = map[string]string{
-	defaultRegistryURL: "https://cdn.jsdelivr.net/gh/yetone/alma-plugins@main/registry.json",
-}
+// RegistryMirrors is empty in this fork (no official plugin registry calls).
+var RegistryMirrors = map[string]string{}
 
 // registryFetch is netFetch of RegistryURL, then of its mirror.
 func (s *Service) registryFetch(ctx context.Context) (*providers.FetchResult, error) {
+	if RegistryURL == "" {
+		return nil, errors.New("plugin marketplace registry disabled in this fork")
+	}
 	res, err := s.netFetch(ctx, RegistryURL)
 	mirror := RegistryMirrors[RegistryURL]
 	if mirror == "" || os.Getenv("ALMA_NODE_PLUGIN_REGISTRY_NO_MIRROR") == "1" || errors.Is(err, providers.ErrUnportedFetch) || (err == nil && res.OK()) || ctx.Err() != nil {

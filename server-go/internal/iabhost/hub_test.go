@@ -390,9 +390,9 @@ func TestB66TurnFallbacks(t *testing.T) {
 	if a, k := relayTarget(nil); a != "" || k != "" {
 		t.Fatal(a, k)
 	}
-	st, _ := jsonx.Parse([]byte(`{"mobileRelay":{"serverUrl":"https://alma-relay.yetoneful.workers.dev/"}}`))
+	st, _ := jsonx.Parse([]byte(`{"mobileRelay":{"serverUrl":"https://relay.example.com/"}}`))
 	so, _ := jsonx.AsObject(st)
-	if a, _ := relayTarget(so); a != DefaultRelayURL {
+	if a, _ := relayTarget(so); a != "https://relay.example.com" {
 		t.Fatal(a)
 	}
 }

@@ -1415,7 +1415,7 @@ export default _default;
      * ALMA_TEST_PLUGIN_REGISTRY_URL, so no test reaches GitHub.
      */
     private readonly MARKETPLACE_REGISTRY_URL =
-        process.env.ALMA_TEST_PLUGIN_REGISTRY_URL || 'https://raw.githubusercontent.com/yetone/alma-plugins/main/registry.json';
+        process.env.ALMA_TEST_PLUGIN_REGISTRY_URL || '';
 
     /**
      * Last known result of checkForUpdates(). Lets late-connecting windows read

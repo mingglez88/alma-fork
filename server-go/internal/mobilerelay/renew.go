@@ -28,8 +28,8 @@ import (
 	"github.com/yetone/alma/server-go/internal/jsonx"
 )
 
-// DefaultRefreshURL trades a relay token for a fresh one.
-const DefaultRefreshURL = "https://api.alma.now/relay/refresh"
+// DefaultRefreshURL is disabled in this fork (no official token refresh calls).
+const DefaultRefreshURL = ""
 
 // SignInEvent is broadcast on /ws/settings and /ws/threads (the phones') when
 // the SignIn changes.

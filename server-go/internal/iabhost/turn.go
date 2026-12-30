@@ -13,10 +13,10 @@ import (
 	"github.com/yetone/alma/server-go/internal/providers"
 )
 
-// DefaultRelayURL is DEFAULT_MOBILE_RELAY_URL.
-const DefaultRelayURL = "https://relay.alma.now"
+// DefaultRelayURL is disabled in this fork; configure a self-hosted relay URL explicitly.
+const DefaultRelayURL = ""
 
-const legacyRelayURL = "https://alma-relay.yetoneful.workers.dev"
+const legacyRelayURL = ""
 
 // turnTimeout is fetchTurnIceServers' abort.
 var turnTimeout = 8 * time.Second

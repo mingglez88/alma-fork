@@ -29,7 +29,7 @@ import (
 )
 
 const (
-	cardDefaultShareServerURL = "https://share.alma.now"
+	cardDefaultShareServerURL = ""
 	dataSharedPagesAnchor     = "settings-data-shared-pages"
 )
 

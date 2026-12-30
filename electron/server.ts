@@ -1090,14 +1090,11 @@ function unknownBrowserEnvError(env: string | undefined): string | null {
 
 const AUTO_TOOL_SELECTION = '__auto__';
 
-// Official mobile relay + the community web app that signs users in and mints
-// relay tokens (see relay-server/README.md, "Community-account gate").
-const DEFAULT_MOBILE_RELAY_URL = 'https://relay.alma.now';
-const ALMA_COMMUNITY_URL = 'https://community.alma.now';
-// Pre-alma.now official relay URL. Its workers.dev preview was disabled when
-// the custom domain landed, so persisted settings pointing at it are dead —
-// readMobileRelaySettings() transparently maps it to the new default.
-const LEGACY_MOBILE_RELAY_URL = 'https://alma-relay.yetoneful.workers.dev';
+// Official mobile relay and community URLs are disabled in this fork;
+// configure a self-hosted relay URL explicitly in settings.
+const DEFAULT_MOBILE_RELAY_URL = '';
+const ALMA_COMMUNITY_URL = '';
+const LEGACY_MOBILE_RELAY_URL = '';
 /** How long, and how many, replaced pairing codes keep answering "pair again". */
 const RETIRED_RELAY_CODE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const RETIRED_RELAY_CODE_LIMIT = 3;

@@ -57,12 +57,10 @@ const (
 	InstallTick        = 15 * time.Second
 	CronMargin         = 2 * time.Minute
 	HealthyAfter       = 30 * time.Second
-	DefaultReleasesURL = "https://api.github.com/repos/yetone/alma-releases/releases/latest"
+	DefaultReleasesURL = "https://api.github.com/repos/mingglez88/alma-fork/releases/latest"
 
 	// FeedURL is the same object from where the packages themselves are.
-	// GitHub answers 60 requests an hour from one address, and servers
-	// behind a shared one were told HTTP 403 (Discord: Zhu_Low_Key).
-	FeedURL  = "https://updates.alma.now/latest-server.json"
+	FeedURL  = "https://github.com/mingglez88/alma-fork/releases/latest/download/latest-server.json"
 	feedWait = 10 * time.Second
 )
 

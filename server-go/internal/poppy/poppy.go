@@ -25,9 +25,8 @@ import (
 	"github.com/yetone/alma/server-go/internal/router"
 )
 
-// DefaultSigner is Alma's identity service: client metadata, JWKS and
-// delegations.
-const DefaultSigner = "https://poppy.alma.now"
+// DefaultSigner is disabled in this fork; set ALMA_POPPY_SIGNER explicitly if needed.
+const DefaultSigner = ""
 
 // Service holds discovery caches, User IDs, Sessions and delegated keys.
 type Service struct {

@@ -26,8 +26,8 @@ import (
 const (
 	// Group is the route group's kill-switch name.
 	Group = "cards"
-	// DefaultShareServerURL is Alma's hosted web card sharing service.
-	DefaultShareServerURL = "https://share.alma.now"
+	// DefaultShareServerURL is disabled in this fork; configure a self-hosted share server explicitly.
+	DefaultShareServerURL = ""
 	// MaxRetainedVersions bounds historical snapshot folders kept per card on disk.
 	MaxRetainedVersions = 10
 	// MaxVersionsKept is an alias for MaxRetainedVersions.

@@ -80,7 +80,7 @@ func (p *packer) x4LinuxPackages(app, rel string) ([]string, error) {
 			summary:     ctl["Description"],
 			description: ctl["Description"] + " is a desktop application.",
 			license:     "MIT",
-			url:         "https://alma.now",
+			url:         "https://github.com/mingglez88/alma-fork",
 			group:       "Utility",
 			z1Post:      [2]string{p.z1RPMPostIn(), p.z1RPMPostUn()},
 			z1PostTrans: p.z1RPMPostTrans(),

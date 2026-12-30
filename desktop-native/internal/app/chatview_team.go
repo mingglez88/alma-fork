@@ -1022,7 +1022,7 @@ func (a *App) cvTeamLanding(c *ui.Context, p *theme.Palette, st *cvTeamState) {
 					return false
 				}
 				if join {
-					if in := dataSInput(c, p, "tm-link", &st.link, "https://relay.alma.now/c/…#code", p.Foreground).OnTextKey(onKey); !fa5TeamDeep[st] {
+					if in := dataSInput(c, p, "tm-link", &st.link, "https://your-relay.example.com/c/…#code", p.Foreground).OnTextKey(onKey); !fa5TeamDeep[st] {
 						in.AutoFocus() // fa5_team.go: the name field takes it after a deep link
 					}
 				}

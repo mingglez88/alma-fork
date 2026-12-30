@@ -3,7 +3,6 @@ package app
 import (
 	"errors"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/egoist/mygo/ui"
@@ -38,12 +37,9 @@ func (a *App) ServerProblem(p sidecar.Problem) {
 	})
 }
 
-// almaHome is the website, in the user's language.
+// almaHome points to this fork's GitHub Releases page.
 func almaHome() string {
-	if strings.HasPrefix(i18n.Language(), "zh") {
-		return "https://alma.now/zh/"
-	}
-	return "https://alma.now/"
+	return "https://github.com/mingglez88/alma-fork/releases"
 }
 
 // botsFailure is why the bots or the rooms couldn't be read, "" when both

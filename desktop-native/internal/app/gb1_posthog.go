@@ -42,7 +42,7 @@ var (
 )
 
 const (
-	gb1PHDefaultHost  = "https://us.i.posthog.com"
+	gb1PHDefaultHost  = ""
 	gb1PHQueueMax     = 1000
 	gb1PHPendingMax   = 200
 	gb1PHBatchMax     = 50
@@ -52,20 +52,20 @@ const (
 	gb1PHSessionMax   = 24 * time.Hour   // SESSION_LENGTH_LIMIT_MILLISECONDS
 )
 
-// gb1PHConfig is the key and host, the build's unless ALMA_POSTHOG_KEY /
-// ALMA_POSTHOG_HOST override them (tests point these at a fake server).
+// gb1PHConfig disables external PostHog telemetry in this fork.
+// Only explicit loopback hosts via ALMA_POSTHOG_HOST (used by unit tests) are allowed.
 func gb1PHConfig() (key, host string) {
-	key, host = gb1PHKey, gb1PHHost
-	if v := os.Getenv("ALMA_POSTHOG_KEY"); v != "" {
-		key = v
+	key = strings.TrimSpace(os.Getenv("ALMA_POSTHOG_KEY"))
+	host = strings.TrimRight(strings.TrimSpace(os.Getenv("ALMA_POSTHOG_HOST")), "/")
+	if key == "" || host == "" {
+		return "", ""
 	}
-	if v := os.Getenv("ALMA_POSTHOG_HOST"); v != "" {
-		host = v
+	if !strings.HasPrefix(host, "http://127.0.0.1") &&
+		!strings.HasPrefix(host, "http://localhost") &&
+		!strings.HasPrefix(host, "http://[::1]") {
+		return "", ""
 	}
-	if host == "" {
-		host = gb1PHDefaultHost
-	}
-	return strings.TrimSpace(key), strings.TrimRight(strings.TrimSpace(host), "/")
+	return key, host
 }
 
 // gb1Consent is the analytics preference as far as it is known.

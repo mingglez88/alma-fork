@@ -7,43 +7,99 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to release (e.g., 0.1.0)'
-        required: true
+        description: 'Version to release (e.g., 0.4.3201; defaults to package.json version)'
+        required: false
         type: string
 
+permissions:
+  contents: write
+
 jobs:
-  trigger-release:
-    runs-on: ubuntu-latest
+  build-mac-arm64:
+    name: Build macOS (arm64) & Publish Release
+    runs-on: macos-15
+    timeout-minutes: 45
 
     steps:
-      - name: Get version
-        id: version
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve version and tag
+        id: meta
         run: |
-          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
-            # Extract version without 'v' prefix
-            VERSION="${{ github.ref_name }}"
-            VERSION="${VERSION#v}"
-            REF="${{ github.ref_name }}"
-          else
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            TAG="${{ github.ref_name }}"
+            VERSION="${TAG#v}"
+          elif [[ -n "${{ github.event.inputs.version }}" ]]; then
             VERSION="${{ github.event.inputs.version }}"
-            REF="v${{ github.event.inputs.version }}"
+            VERSION="${VERSION#v}"
+            TAG="v${VERSION}"
+          else
+            VERSION="$(node -p "require('./package.json').version")"
+            TAG="v${VERSION}"
           fi
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "ref=$REF" >> $GITHUB_OUTPUT
-          echo "Triggering release for version: $VERSION (ref: $REF)"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "feed_url=https://github.com/${{ github.repository }}/releases/latest/download/" >> "$GITHUB_OUTPUT"
+          echo "Releasing version=$VERSION tag=$TAG"
 
-      - name: Trigger release workflow in alma-releases
-        uses: peter-evans/repository-dispatch@v3
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          token: ${{ secrets.RELEASES_REPO_TOKEN }}
-          repository: yetone/alma-releases
-          event-type: release
-          client-payload: '{"ref": "${{ steps.version.outputs.ref }}", "version": "${{ steps.version.outputs.version }}"}'
+          node-version: 22
+          cache: pnpm
 
-      - name: Output status
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: desktop-native/go.mod
+          cache: true
+          cache-dependency-path: |
+            desktop-native/go.sum
+            server-go/go.sum
+
+      - name: Install Node dependencies & rebuild native addons
         run: |
-          echo "Successfully triggered release workflow in alma-releases repository"
-          echo "Version: ${{ steps.version.outputs.version }}"
-          echo "Ref: ${{ steps.version.outputs.ref }}"
-          echo ""
-          echo "Check the workflow status at: https://github.com/yetone/alma-releases/actions"
+          pnpm install --frozen-lockfile --ignore-scripts
+          node scripts/patch-ai-clone.mjs
+          node scripts/fix-node-pty.mjs
+          npm rebuild better-sqlite3 node-pty
+
+      - name: Build headless server bundle
+        run: pnpm build:server
+
+      - name: Package macOS arm64 app, DMG and update feed
+        working-directory: desktop-native
+        env:
+          ALMA_UPDATE_URL: ${{ steps.meta.outputs.feed_url }}
+          ALMA_MAC_SIGN_IDENTITY: ${{ secrets.ALMA_MAC_SIGN_IDENTITY }}
+        run: |
+          go run ./cmd/almapack \
+            -target darwin/arm64 \
+            -version "${{ steps.meta.outputs.version }}" \
+            -feed-url "${{ steps.meta.outputs.feed_url }}" \
+            -dmg \
+            -self-test
+
+      - name: Verify staged release feed and artifacts
+        working-directory: desktop-native
+        run: |
+          go run ./cmd/almapack -verify build/package/release
+          ls -lh build/package/release
+
+      - name: Publish to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          REL_DIR="desktop-native/build/package/release"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$REL_DIR"/* --clobber
+          else
+            gh release create "$TAG" "$REL_DIR"/* \
+              --title "$TAG" \
+              --generate-notes
+          fi

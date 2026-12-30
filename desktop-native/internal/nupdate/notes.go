@@ -25,13 +25,13 @@ import (
 // releases of the repo the feeds are built from.
 // One page of maxNotesVersions: every release carries its ~34 assets, so a
 // page of 100 was 6.6 MB to read for a few lines of notes each.
-const ReleasesURL = "https://api.github.com/repos/yetone/alma-releases/releases?per_page=30"
+const ReleasesURL = "https://api.github.com/repos/mingglez88/alma-fork/releases?per_page=30"
 
 // ReleasesAtomURL is the same releases' Atom feed (the latest 10, notes as
 // HTML). github.com serves it outside the API's 60-an-hour limit per
 // address, which a proxy's or a campus's shared address runs out of, so it
 // stands in when the API refuses (Discord: tangcuyu, 0.4.903).
-const ReleasesAtomURL = "https://github.com/yetone/alma-releases/releases.atom"
+const ReleasesAtomURL = "https://github.com/mingglez88/alma-fork/releases.atom"
 
 // NotesListFile is the releases' notes beside the feed (updates.alma.now),
 // in ReleasesURL's JSON: the tag and body of the latest 30, translations

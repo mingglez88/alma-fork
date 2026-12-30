@@ -27,8 +27,8 @@ import (
 	"github.com/yetone/alma/server-go/internal/jsonx"
 )
 
-// CommunityURL is ALMA_COMMUNITY_URL.
-const CommunityURL = "https://community.alma.now"
+// CommunityURL is disabled in this fork (no official community server calls).
+const CommunityURL = ""
 
 const stateTTL = 10 * time.Minute
 

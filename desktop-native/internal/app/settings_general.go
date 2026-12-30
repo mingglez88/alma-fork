@@ -96,7 +96,7 @@ func (a *App) settingsGeneral(c *ui.Context, p *theme.Palette) {
 			a2Mark(c, p, "settings-general-tool-model", sRowOf(c.Key("tool-model"), p, sRowSpec{
 				title: T("settings.toolModel.title", "Tool model"),
 				desc:  T("settings.generalShort.toolModel", "For titles, memory and other background tasks"),
-				link:  "https://alma.now/docs/settings/general#tool-model",
+				link:  "https://github.com/mingglez88/alma-fork",
 				reset: a.modelReset(toolModelPath),
 				below: func() {
 					a.modelSelector(c, p, &s.toolPick, false)

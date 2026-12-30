@@ -850,7 +850,7 @@ func TestLatestRelease(t *testing.T) {
 		}
 		return res
 	}
-	const feed, github = "updates.alma.now", "api.github.com"
+	const feed, github = "github.com", "api.github.com"
 	for _, c := range []struct {
 		name           string
 		feed, github   *http.Response
