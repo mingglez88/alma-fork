@@ -1337,11 +1337,8 @@ struct ScreenFullView: View {
                 // edge: its inset stays tall with the status bar gone and
                 // no camera there, a black band across its top (photo,
                 // 2026-12-07 04:55). Sideways the housing has no top.
-                let top: CGFloat = OrientationLock.isDuo ? 0 : max(0, housing.top - frame.minY)
                 let window = Self.keyWindow
-                let right = railed ? railColumn : housing.right
-                let sides = (max(0, housing.left - frame.minX),
-                             max(0, frame.maxX - ((window?.bounds.width ?? frame.maxX) - right)))
+                let (top, sides) = clearance(frame, window: window, railed: railed)
                 // On the rail's screen the picture (and the pad under it)
                 // keeps clear of the rail's column.
                 let page = railed ? CGSize(width: max(1, g.size.width - sides.1), height: g.size.height) : g.size
@@ -1476,7 +1473,50 @@ struct ScreenFullView: View {
             }
         } else {
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                // The room the stage will tell, worked out while the first
+                // socket is asked for: it asks with it, and the first frame
+                // is already of the phone's shape (the stage comes with the
+                // picture, and the Mac's own display showed meanwhile).
+                .background {
+                    GeometryReader { g in
+                        Color.clear.onChange(of: firstRoom(g), initial: true) { _, room in live.noteFirstRoom(room) }
+                    }
+                }
         }
+    }
+
+    /// Flat, how far the picture keeps from the page's top (the camera's
+    /// housing) and its sides (a side housing, the rail's column).
+    private func clearance(_ frame: CGRect, window: UIWindow?, railed: Bool) -> (top: CGFloat, sides: (CGFloat, CGFloat)) {
+        // Flat, the picture starts under the camera's housing: over
+        // the Mac's menu bar the Dynamic Island hid a menu opened
+        // there and its buttons (Magpie's Update; Discord: Been,
+        // photo 2026-12-08 13:57). An iPhone Duo starts at the top
+        // edge: its inset stays tall with the status bar gone and
+        // no camera there, a black band across its top (photo,
+        // 2026-12-07 04:55). Sideways the housing has no top.
+        let top: CGFloat = OrientationLock.isDuo ? 0 : max(0, housing.top - frame.minY)
+        let right = railed ? railColumn : housing.right
+        return (top, (max(0, housing.left - frame.minX),
+                      max(0, frame.maxX - ((window?.bounds.width ?? frame.maxX) - right))))
+    }
+
+    /// Before the first picture, the room the stage will tell the Mac
+    /// once it comes: fitting the phone, flat, nothing under the picture
+    /// (`.clear`, as `content` lays it out then). Nil for a layout whose
+    /// room waits on the keys bar (the trackpad or the panel under the
+    /// picture: mouse mode upright) or the fold: the room remembered for
+    /// this window asks then.
+    private func firstRoom(_ g: GeometryProxy) -> CGSize? {
+        guard fitPhone, flat,
+              !(live.mouseMode && !landscape && !wide && (padOn || (keysPad && showsKeys))),
+              let window = Self.keyWindow else { return nil }
+        let frame = g.frame(in: .global)
+        // The rail comes with the picture (`railed`).
+        let (top, sides) = clearance(frame, window: window, railed: railColumn > 0)
+        let area = ScreenPictureArea.clear(page: g.size, top: top, floor: window.bounds.height - frame.minY,
+                                           left: sides.0, right: sides.1)
+        return area.picture.size
     }
 }
 

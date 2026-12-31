@@ -39,6 +39,7 @@ import { isStreamTerminationError } from './stream-termination';
 import { ANNOUNCED_NUDGE, announcedNextStep, MAX_ANNOUNCED_CONTINUES } from './announced-next-step';
 import { CompletionRecovery } from './completionRecovery';
 import {
+    deliverEndResource,
     mergeEndResources,
     parseThreadFileDelivery,
     prepareThreadFileResource,
@@ -3275,7 +3276,7 @@ class StreamingDeltaTracker {
             }
 
             // Tool parts: compare input strings by length, state by identity
-            if (c.type?.startsWith?.('tool-') && p.type === c.type) {
+            if ((c.type?.startsWith?.('tool-') || c.type === 'dynamic-tool') && p.type === c.type) {
                 const prevInputLens = p.inputLens;
                 const currInput = c.input || {};
 
@@ -8276,7 +8277,7 @@ export class APIServer {
                         throw new ThreadFileDeliveryError(409, 'File delivery message is unavailable');
                     }
                     const updated = databaseService.updateMessageMetadata(messageId, {
-                        endResources: mergeEndResources(current.metadata?.endResources, [resource]),
+                        endResources: deliverEndResource(current.metadata?.endResources, resource),
                     });
                     if (!updated) throw new ThreadFileDeliveryError(409, 'File delivery message is unavailable');
                     this.broadcastThreadSync('message_updated', this.enrichMessageForBroadcast(updated));
@@ -17697,9 +17698,16 @@ Write it in the same language as the user's message (or the agent's reply if the
         // synchronous — finalizeTurn broadcasts generation_completed right
         // after, and the next send must find the indicator — so it is not
         // Go's (server-go/PLAN.md, compaction).
-        databaseService.writeTransaction(() =>
+        const persisted = databaseService.writeTransaction(() =>
             this.persistLiveCompactionRows(threadId, bubbleDbId, earlierBubbleIds, live, historyUiIds, turnStartedAtMs)
         );
+        if (persisted) {
+            for (const dbId of persisted.compactedDbIds) {
+                const updated = databaseService.getMessageById(dbId);
+                if (updated) this.broadcastThreadSync('message_updated', this.enrichMessageForBroadcast(updated));
+            }
+            this.broadcastThreadSync('message_added', this.enrichMessageForBroadcast(persisted.indicatorDbMsg));
+        }
     }
 
     private persistLiveCompactionRows(
@@ -17709,11 +17717,11 @@ Write it in the same language as the user's message (or the agent's reply if the
         live: LiveTurnCompaction,
         historyUiIds: string[],
         turnStartedAtMs: number
-    ): void {
+    ): { compactedDbIds: string[]; indicatorDbMsg: ChatMessage } | null {
         const bubble = databaseService.getMessageById(bubbleDbId);
         if (!bubble) {
             console.warn(`[AutoCompact] Live compaction not persisted: bubble ${bubbleDbId} not found`);
-            return;
+            return null;
         }
         // A bubble steered away from before it had anything to keep has no row.
         const turnBubbles = [...earlierBubbleIds.filter(id => id !== bubbleDbId), bubbleDbId].flatMap(id => {
@@ -17726,7 +17734,7 @@ Write it in the same language as the user's message (or the agent's reply if the
             console.warn(
                 `[AutoCompact] Live compaction not persisted: kept-tail anchor ${live.anchorToolCallId ?? '(none)'} is not in bubble ${bubbleDbId} and step ${live.keepFromStep} is past its ${steps} steps`
             );
-            return;
+            return null;
         }
         const { id: keptDbId, parts } = turnBubbles[tail.bubble];
         const keepFromPart = tail.part;
@@ -17755,10 +17763,6 @@ Write it in the same language as the user's message (or the agent's reply if the
         if (keepFromPart > 0) {
             databaseService.updateMessageMetadata(keptDbId, { compactedPartsBefore: keepFromPart });
             compactedDbIds.push(keptDbId);
-        }
-        for (const dbId of compactedDbIds) {
-            const updated = databaseService.getMessageById(dbId);
-            if (updated) this.broadcastThreadSync('message_updated', this.enrichMessageForBroadcast(updated));
         }
 
         const compactedMessageCount = compactedDbIds.length;
@@ -17790,11 +17794,11 @@ Write it in the same language as the user's message (or the agent's reply if the
                 },
             }
         );
-        this.broadcastThreadSync('message_added', this.enrichMessageForBroadcast(indicatorDbMsg));
         console.log(
             `[AutoCompact] Persisted live compaction at turn end: ${compactedDbIds.length - (keepFromPart > 0 ? 1 : 0)} rows marked, bubble ${keptDbId} keeps parts from ${keepFromPart}/${parts.length}. ` +
                 `Tokens: ${live.originalTokens} -> ${live.compactedTokens}`
         );
+        return { compactedDbIds, indicatorDbMsg };
     }
 
     /**
@@ -22963,7 +22967,10 @@ Write it in the same language as the user's message (or the agent's reply if the
             reply(
                 JSON.stringify({
                     type: 'error',
-                    data: { error: error instanceof Error ? error.message : String(error) },
+                    data: {
+                        ...(claimThreadId ? { threadId: claimThreadId } : {}),
+                        error: error instanceof Error ? error.message : String(error),
+                    },
                     timestamp: new Date().toISOString(),
                 })
             );
@@ -28734,7 +28741,10 @@ ${memoryList}`;
         // (the next send would then silently use it). Ephemeral switches (image gen) excepted.
         const once = opts?.ephemeralModel || opts?.standInModel;
         databaseService.updateThread(threadId, { isGenerating: true, ...(once ? {} : { model }) });
-        this.broadcastThreadSync('thread_generating', { id: threadId, isGenerating: true, model, ...(once ? { ephemeralModel: true } : {}) });
+        // A retry names the reply it replaces: the row stays in the thread until the
+        // new one is written, and every client takes it off the screen from here on.
+        const replaces = opts?.retryOfMessageId ? { replacesMessageId: opts.retryOfMessageId } : {};
+        this.broadcastThreadSync('thread_generating', { id: threadId, isGenerating: true, model, ...(once ? { ephemeralModel: true } : {}), ...replaces });
 
         // Get the thread's workspace for tool execution context
         const thread = databaseService.getThreadById(threadId);
@@ -30614,6 +30624,7 @@ ${memoryList}`;
                 isGenerating: true,
                 model,
                 ...(once ? { ephemeralModel: true } : {}),
+                ...(opts?.retryOfMessageId ? { replacesMessageId: opts.retryOfMessageId } : {}),
             });
         };
         if (!presendInGo) markGenerating();

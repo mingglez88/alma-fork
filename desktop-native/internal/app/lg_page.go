@@ -1110,7 +1110,11 @@ func (a *App) lgOpBanner(c *ui.Context, p *theme.Palette, s *api.LegionSquad, op
 					if !r.OK {
 						mark, fg = "✗", p.Destructive
 					}
-					ui.Text(c.Key("run-"+strconv.Itoa(i)), mark+" "+r.Cmd).Font(theme.FontMono).FontSize(11.5).LineHeight(1.5).TextColor(fg).SingleLine().Ellipsis("…")
+					if r.Goal != "" {
+						ui.Text(c.Key("run-"+strconv.Itoa(i)), mark+" "+r.Goal).FontSize(12).LineHeight(1.5).TextColor(fg).SingleLine().Ellipsis("…")
+					} else {
+						ui.Text(c.Key("run-"+strconv.Itoa(i)), mark+" "+r.Cmd).Font(theme.FontMono).FontSize(11.5).LineHeight(1.5).TextColor(fg).SingleLine().Ellipsis("…")
+					}
 				}
 			})
 		}
