@@ -39,9 +39,27 @@ Press **Autopilot** on a card and its agent works in rounds. After each round Al
 
 **What counts as passing**
 
-- With only a verification command: the run ends when the command passes (exit code 0). With several parallel branches, the first one to pass wins.
+- With only a verification command: the run ends when the command passes (exit code 0) and fails once the change is taken away. With several parallel branches, the first one to get there wins.
 - With a **target metric**: each round is compared with the best so far. A better one is kept, a worse one goes back to the last kept version, until the target is met or a limit is reached.
 - With **independent code review** on, another model has to approve the change too.
+
+#### When the check is too easy
+
+A command that passed before the change says nothing by passing after it. So when the command passes, Alma takes the change away, leaves only the tests and the check's own files, and runs it once more:
+
+- **It fails now**: the command does test this change, and the run ends.
+- **It still passes**: the check asks for nothing, for example because it runs old tests that were always green, or because a test or the check script was loosened. That is not a finish. Another model compares the change with the task, even when independent code review is off. If it says no, the agent goes on; if no model can answer, the run stops and waits for you.
+
+The agent knows this from the start, so it adds a test that fails without its change. The command runs one extra time, only in the round that passes. Cards with a target metric are not affected: they are compared with the result before the change anyway.
+
+#### When the branch moves on meanwhile
+
+Two changes that pass alone can still break together, for example when both touch the routes, a global setting, or the database schema. So if your project's current branch got new commits while the card was running, a change that passes is merged with them in the card's own worktree, and the command runs once more. Your branch is not touched.
+
+- **It fails**: the agent gets the log and the files that changed meanwhile, and goes on. If the same commit turns its work down three times in a row, the run stops and waits for you.
+- **There is a conflict**: the run stops and waits for you, and names the files.
+
+Cards that you haven't merged yet are not on the branch, so this step can't see them. After you merge, Alma checks the project once more whenever the result differs from what was verified, and tells you if it fails. Cards with a target metric get only this check after merging.
 
 A finished card stops in **Review**. You press merge or open a PR; Alma never merges by itself.
 

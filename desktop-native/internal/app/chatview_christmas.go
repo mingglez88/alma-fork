@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"math"
 	"math/rand/v2"
+	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -26,6 +28,7 @@ const cvRem = 0.8125
 
 const (
 	cvXmasMusicURL    = ""
+	cvXmasOldTune     = "45ce3540f41d2e3d.m4a" // the recording played before 2027, in the media cache
 	cvXmasMusicVolume = 0.7
 	cvXmasEffectKey   = "christmas-effect-enabled"
 	cvXmasMutedKey    = "christmas-music-muted"
@@ -172,6 +175,7 @@ func (a *App) cvXmasMusic() {
 			if err != nil {
 				return
 			}
+			os.Remove(filepath.Join(filepath.Dir(p), cvXmasOldTune))
 			d, err := cvOpenAudio(p)
 			if err != nil {
 				return

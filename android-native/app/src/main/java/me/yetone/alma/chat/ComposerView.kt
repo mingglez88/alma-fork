@@ -78,6 +78,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.preferKeepClear
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -154,6 +155,8 @@ import me.yetone.alma.design.Motion
 import me.yetone.alma.design.LocalReduceMotion
 import me.yetone.alma.personal.BotNewChat
 import me.yetone.alma.personal.BotProfile
+import me.yetone.alma.personal.BotTopics
+import me.yetone.alma.personal.topicBot
 import me.yetone.alma.personal.LocalPersonalChat
 import me.yetone.alma.design.Sym
 import me.yetone.alma.design.Sys
@@ -724,7 +727,9 @@ fun ComposerView(model: ThreadModel, placeholder: String? = null, more: () -> Li
         Haptics.impact(Haptics.Impact.Light)
         app.scope.launch {
             try {
-                val tid = BotNewChat.start(app, bot, draft)
+                // In a topic the new one takes the topic's place, never the bot's main chat's.
+                val topic = app.bots.topicBot(model.threadId) != null
+                val tid = if (topic) BotTopics.start(app, bot, replacing = model.threadId, draft = draft) else BotNewChat.start(app, bot, draft)
                 text = ""
                 tokens = emptyList()
                 if (draftKey != null) {
@@ -1669,6 +1674,8 @@ fun ComposerView(model: ThreadModel, placeholder: String? = null, more: () -> Li
                 .padding(start = Theme.Spacing.gutter, end = Theme.Spacing.gutter, bottom = 8.dp,
                     top = if (attachments.isEmpty() && model.editing == null && model.replying == null) 6.dp else 0.dp)
                 .heightIn(min = 52.dp)
+                // Android moves a computer's Picture in Picture off it.
+                .preferKeepClear()
                 .christmasPile(barRadius) { model.hasStocking }
                 .personalGlass(capsule)
                 .border(1.5.dp, Theme.accent.copy(alpha = strokeAlpha), capsule)

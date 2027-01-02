@@ -1951,10 +1951,10 @@ struct ComposerView: View {
         sideChatDoor.open(quote: model.takeReply(), question: question)
     }
 
-    /// The bot whose 1:1 chat this is.
+    /// The bot this chat is with, its main chat or a topic.
     private var dmBot: BotProfile? {
         let id = model.threadId
-        return app.bots.bots.first { $0.dmThreadId == id }
+        return app.bots.bots.first { $0.dmThreadId == id } ?? app.bots.topicBot(for: id)
     }
 
     private func runNew() {
@@ -1973,7 +1973,11 @@ struct ComposerView: View {
         Task {
             defer { startingNewChat = false }
             do {
-                try await BotNewChat.start(app, bot: bot, draft: draft)
+                if app.bots.topicBot(for: model.threadId) != nil { // a topic's, never the bot's main chat
+                    try await BotNewChat.topic(app, bot: bot, replacing: model.threadId, draft: draft)
+                } else {
+                    try await BotNewChat.start(app, bot: bot, draft: draft)
+                }
                 setText("")
                 tokens = []
                 if let draftKey {
